@@ -1,6 +1,8 @@
 //! OA Builder commands.
 
-use crate::types::{BuildRequest, ConstructionOption, LevelSpec, OAData, OAMetadata, ValidationResult};
+use crate::types::{
+    BuildRequest, ConstructionOption, LevelSpec, OAData, OAMetadata, ValidationResult,
+};
 use chrono::Utc;
 use taguchi::{available_constructions, OABuilder};
 use uuid::Uuid;
@@ -63,8 +65,8 @@ pub fn get_available_constructions(levels: u32, strength: u32) -> Vec<Constructi
             name: name.to_string(),
             runs,
             max_factors,
-            description: get_construction_description(&name),
-            constraints: get_construction_constraints(&name, levels),
+            description: get_construction_description(name),
+            constraints: get_construction_constraints(name, levels),
         })
         .collect()
 }
@@ -126,8 +128,8 @@ pub fn validate_build_params(request: BuildRequest) -> ValidationResult {
                 name: name.to_string(),
                 runs,
                 max_factors,
-                description: get_construction_description(&name),
-                constraints: get_construction_constraints(&name, levels),
+                description: get_construction_description(name),
+                constraints: get_construction_constraints(name, levels),
             })
             .collect()
     } else {

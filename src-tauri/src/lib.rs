@@ -9,26 +9,26 @@ mod types;
 use commands::{
     // Builder commands
     build_oa,
-    get_available_constructions,
-    validate_build_params,
-    // Catalogue commands
-    get_standard_array,
-    list_standard_arrays,
-    search_catalogue,
     // Analysis commands
     compute_array_strength,
-    get_balance_report,
-    get_correlation_matrix,
-    verify_array,
-    // DOE Analysis commands
-    run_doe_analysis,
     // Export/Import commands
     export_csv,
     export_json,
     export_latex,
+    get_available_constructions,
+    get_balance_report,
+    get_correlation_matrix,
+    // Catalogue commands
+    get_standard_array,
     import_csv,
     import_json,
+    list_standard_arrays,
+    // DOE Analysis commands
+    run_doe_analysis,
+    search_catalogue,
+    validate_build_params,
     validate_import,
+    verify_array,
 };
 
 /// Run the Tauri application.

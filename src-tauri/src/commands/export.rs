@@ -9,9 +9,7 @@ pub async fn export_csv(data: OAData, path: PathBuf) -> Result<(), String> {
     let mut csv_content = String::new();
 
     // Header row
-    let headers: Vec<String> = (1..=data.factors)
-        .map(|i| format!("Factor{}", i))
-        .collect();
+    let headers: Vec<String> = (1..=data.factors).map(|i| format!("Factor{}", i)).collect();
     csv_content.push_str(&headers.join(","));
     csv_content.push('\n');
 
@@ -69,7 +67,14 @@ pub fn export_latex(data: OAData) -> Result<String, String> {
     let levels = if data.levels.len() == 1 {
         data.levels[0].to_string()
     } else {
-        format!("({})", data.levels.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(","))
+        format!(
+            "({})",
+            data.levels
+                .iter()
+                .map(|l| l.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        )
     };
 
     latex.push_str(&format!(
@@ -101,9 +106,9 @@ pub async fn import_csv(path: PathBuf) -> Result<Vec<Vec<u32>>, String> {
             .map(|s| s.trim().parse::<u32>())
             .collect();
 
-        match first_row {
-            Ok(row) => data.push(row),
-            Err(_) => {} // Skip header row
+        // A row that fails to parse is a header and is skipped.
+        if let Ok(row) = first_row {
+            data.push(row);
         }
     }
 
@@ -179,7 +184,11 @@ pub fn validate_import(data: Vec<Vec<u32>>) -> Result<crate::types::ImportValida
     }
 
     // Check for consistent levels (pure vs mixed)
-    let is_mixed = levels.iter().collect::<std::collections::HashSet<_>>().len() > 1;
+    let is_mixed = levels
+        .iter()
+        .collect::<std::collections::HashSet<_>>()
+        .len()
+        > 1;
 
     // Estimate strength by checking balance
     let estimated_strength = estimate_strength(&data, &levels);

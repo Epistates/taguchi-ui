@@ -28,14 +28,16 @@ const STANDARD_ARRAYS: &[(&str, usize, usize, u32, u32, &str)] = &[
 pub fn list_standard_arrays() -> Vec<StandardArrayInfo> {
     STANDARD_ARRAYS
         .iter()
-        .map(|&(name, runs, factors, levels, strength, desc)| StandardArrayInfo {
-            name: name.to_string(),
-            runs,
-            factors,
-            levels,
-            strength,
-            description: desc.to_string(),
-        })
+        .map(
+            |&(name, runs, factors, levels, strength, desc)| StandardArrayInfo {
+                name: name.to_string(),
+                runs,
+                factors,
+                levels,
+                strength,
+                description: desc.to_string(),
+            },
+        )
         .collect()
 }
 
@@ -105,13 +107,15 @@ pub fn search_catalogue(
             }
             true
         })
-        .map(|&(name, runs, factors, levels, strength, desc)| StandardArrayInfo {
-            name: name.to_string(),
-            runs,
-            factors,
-            levels,
-            strength,
-            description: desc.to_string(),
-        })
+        .map(
+            |&(name, runs, factors, levels, strength, desc)| StandardArrayInfo {
+                name: name.to_string(),
+                runs,
+                factors,
+                levels,
+                strength,
+                description: desc.to_string(),
+            },
+        )
         .collect()
 }

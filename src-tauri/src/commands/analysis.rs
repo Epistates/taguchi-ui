@@ -6,7 +6,10 @@ use taguchi::oa::{OAParams, OA};
 
 /// Verify an array's strength.
 #[tauri::command]
-pub fn verify_array(data: Vec<Vec<u32>>, claimed_strength: u32) -> Result<VerificationData, String> {
+pub fn verify_array(
+    data: Vec<Vec<u32>>,
+    claimed_strength: u32,
+) -> Result<VerificationData, String> {
     // Convert input data to OA
     let oa = data_to_oa(data)?;
 
@@ -97,13 +100,13 @@ pub fn get_correlation_matrix(data: Vec<Vec<u32>>) -> Result<CorrelationData, St
     // Calculate correlation between each pair of factors
     let mut matrix = vec![vec![0.0; factors]; factors];
 
-    for i in 0..factors {
-        for j in 0..factors {
-            if i == j {
-                matrix[i][j] = 1.0;
+    for (i, row) in matrix.iter_mut().enumerate() {
+        for (j, cell) in row.iter_mut().enumerate() {
+            *cell = if i == j {
+                1.0
             } else {
-                matrix[i][j] = calculate_correlation(&oa, i, j);
-            }
+                calculate_correlation(&oa, i, j)
+            };
         }
     }
 
@@ -138,8 +141,8 @@ fn data_to_oa(data: Vec<Vec<u32>>) -> Result<OA, String> {
 
     // Create ndarray
     let flat_data: Vec<u32> = data.into_iter().flatten().collect();
-    let array = ndarray::Array2::from_shape_vec((runs, factors), flat_data)
-        .map_err(|e| e.to_string())?;
+    let array =
+        ndarray::Array2::from_shape_vec((runs, factors), flat_data).map_err(|e| e.to_string())?;
 
     // Create OA params (assume strength 2 for analysis purposes)
     let params = OAParams::new_mixed(runs, levels, 2).map_err(|e| e.to_string())?;
@@ -151,14 +154,8 @@ fn calculate_correlation(oa: &OA, col_i: usize, col_j: usize) -> f64 {
     let n = oa.runs() as f64;
 
     // Calculate means
-    let mean_i: f64 = (0..oa.runs())
-        .map(|r| oa.get(r, col_i) as f64)
-        .sum::<f64>()
-        / n;
-    let mean_j: f64 = (0..oa.runs())
-        .map(|r| oa.get(r, col_j) as f64)
-        .sum::<f64>()
-        / n;
+    let mean_i: f64 = (0..oa.runs()).map(|r| oa.get(r, col_i) as f64).sum::<f64>() / n;
+    let mean_j: f64 = (0..oa.runs()).map(|r| oa.get(r, col_j) as f64).sum::<f64>() / n;
 
     // Calculate covariance and standard deviations
     let mut cov = 0.0;
