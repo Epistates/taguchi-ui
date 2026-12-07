@@ -7,7 +7,7 @@ use std::collections::HashMap;
 
 use ndarray::Array2;
 use taguchi::doe::{self, AnalysisConfig, OptimizationType as LibOptType};
-use taguchi::oa::{OA, OAParams};
+use taguchi::oa::{OAParams, OA};
 
 use crate::types::{
     ANOVAEntry, ANOVAResult, ConfidenceInterval, DOEAnalysis, DOEAnalysisRequest, MainEffect,
@@ -55,8 +55,7 @@ pub fn run_doe_analysis(request: DOEAnalysisRequest) -> Result<DOEAnalysis, Stri
     // Create OA params and OA
     let params = OAParams::new_mixed(num_runs, levels_per_factor, 2)
         .map_err(|e| format!("Invalid OA parameters: {}", e))?;
-    let oa = OA::try_new(array_2d, params)
-        .map_err(|e| format!("Failed to create OA: {}", e))?;
+    let oa = OA::try_new(array_2d, params).map_err(|e| format!("Failed to create OA: {}", e))?;
 
     // Convert optimization type
     let lib_opt_type = match request.optimization_type {
@@ -80,9 +79,21 @@ pub fn run_doe_analysis(request: DOEAnalysisRequest) -> Result<DOEAnalysis, Stri
         .map_err(|e| format!("Analysis failed: {}", e))?;
 
     // Map library results to UI types
-    let main_effects = map_main_effects(&lib_result.main_effects, &request.factor_ids, &request.factor_names);
-    let sn_ratio_effects = map_sn_ratio_effects(&lib_result.sn_ratio_effects, &request.factor_ids, &request.factor_names);
-    let anova = map_anova_result(&lib_result.anova, &request.factor_ids, &request.factor_names);
+    let main_effects = map_main_effects(
+        &lib_result.main_effects,
+        &request.factor_ids,
+        &request.factor_names,
+    );
+    let sn_ratio_effects = map_sn_ratio_effects(
+        &lib_result.sn_ratio_effects,
+        &request.factor_ids,
+        &request.factor_names,
+    );
+    let anova = map_anova_result(
+        &lib_result.anova,
+        &request.factor_ids,
+        &request.factor_names,
+    );
     let optimal_settings = map_optimal_settings(&lib_result.optimal_settings, &request.factor_ids);
 
     Ok(DOEAnalysis {
@@ -109,14 +120,18 @@ fn convert_to_array2(data: &[Vec<u32>]) -> Result<Array2<u32>, String> {
     // Verify all rows have same length
     for (i, row) in data.iter().enumerate() {
         if row.len() != cols {
-            return Err(format!("Row {} has {} columns, expected {}", i, row.len(), cols));
+            return Err(format!(
+                "Row {} has {} columns, expected {}",
+                i,
+                row.len(),
+                cols
+            ));
         }
     }
 
     // Flatten and create array
     let flat: Vec<u32> = data.iter().flat_map(|row| row.iter().copied()).collect();
-    Array2::from_shape_vec((rows, cols), flat)
-        .map_err(|e| format!("Failed to create array: {}", e))
+    Array2::from_shape_vec((rows, cols), flat).map_err(|e| format!("Failed to create array: {}", e))
 }
 
 /// Map library MainEffect to UI MainEffect
@@ -188,10 +203,7 @@ fn map_anova_result(
 }
 
 /// Map library OptimalSettings to UI OptimalSettings
-fn map_optimal_settings(
-    settings: &doe::OptimalSettings,
-    factor_ids: &[String],
-) -> OptimalSettings {
+fn map_optimal_settings(settings: &doe::OptimalSettings, factor_ids: &[String]) -> OptimalSettings {
     // Convert Vec<usize> to HashMap<String, usize>
     let factor_levels: HashMap<String, usize> = settings
         .factor_levels

@@ -1,6 +1,8 @@
 //! OA Builder commands.
 
-use crate::types::{BuildRequest, ConstructionOption, LevelSpec, OAData, OAMetadata, ValidationResult};
+use crate::types::{
+    BuildRequest, ConstructionOption, LevelSpec, OAData, OAMetadata, ValidationResult,
+};
 use chrono::Utc;
 use taguchi::{available_constructions, OABuilder};
 use uuid::Uuid;
