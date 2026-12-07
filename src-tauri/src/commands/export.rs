@@ -106,9 +106,9 @@ pub async fn import_csv(path: PathBuf) -> Result<Vec<Vec<u32>>, String> {
             .map(|s| s.trim().parse::<u32>())
             .collect();
 
-        match first_row {
-            Ok(row) => data.push(row),
-            Err(_) => {} // Skip header row
+        // A row that fails to parse is a header and is skipped.
+        if let Ok(row) = first_row {
+            data.push(row);
         }
     }
 

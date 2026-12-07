@@ -100,13 +100,13 @@ pub fn get_correlation_matrix(data: Vec<Vec<u32>>) -> Result<CorrelationData, St
     // Calculate correlation between each pair of factors
     let mut matrix = vec![vec![0.0; factors]; factors];
 
-    for i in 0..factors {
-        for j in 0..factors {
-            if i == j {
-                matrix[i][j] = 1.0;
+    for (i, row) in matrix.iter_mut().enumerate() {
+        for (j, cell) in row.iter_mut().enumerate() {
+            *cell = if i == j {
+                1.0
             } else {
-                matrix[i][j] = calculate_correlation(&oa, i, j);
-            }
+                calculate_correlation(&oa, i, j)
+            };
         }
     }
 
